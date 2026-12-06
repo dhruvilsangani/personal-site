@@ -23,7 +23,9 @@ Astro prints a local URL. Use `npm run build` to generate the static site in
 - Shared layout, navigation, and styles live in `src/layouts/`,
   `src/components/`, and `src/styles/`.
 
-Update the bio and contact email in the source files before publishing.
+Edit `src/data/site.json` to change the text below the homepage heading. Other
+profile details, such as the contact email and About page copy, are in the page
+source files.
 
 ## Deploy to GitHub Pages
 
