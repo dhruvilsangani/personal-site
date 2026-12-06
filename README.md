@@ -23,15 +23,17 @@ Astro prints a local URL. Use `npm run build` to generate the static site in
 - Shared layout, navigation, and styles live in `src/layouts/`,
   `src/components/`, and `src/styles/`.
 
-Update the sample name, bio, and contact email in the source files before
-publishing.
+Update the bio and contact email in the source files before publishing.
 
 ## Deploy to GitHub Pages
 
 The workflow in `.github/workflows/deploy.yml` builds and deploys the site when
 you push to `main`. If your default branch has a different name, update the
 workflow branch. In the repository's **Settings → Pages**, choose **GitHub
-Actions** as the deployment source.
+Actions** as the deployment source, then enter `dhruvilsangani.com` as the
+custom domain.
 
-The Astro config detects the GitHub repository during Actions builds and sets
-the correct base path for both project sites and `username.github.io` sites.
+The domain's DNS must also point to GitHub Pages. For the apex domain, add the
+four GitHub Pages `A` records (`185.199.108.153`, `185.199.109.153`,
+`185.199.110.153`, and `185.199.111.153`) at your DNS provider. DNS changes can
+take up to 24 hours to propagate.
