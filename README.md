@@ -20,12 +20,37 @@ Astro prints a local URL. Use `npm run build` to generate the static site in
 - Add Markdown posts in `src/content/blog/`. Each post needs a `title`,
   `description`, and `pubDate` in its frontmatter. The blog index and individual
   post pages are generated from this collection.
+- Notion posts are also imported during the build when the `NOTION_TOKEN` and
+  `NOTION_DATA_SOURCE_ID` environment variables are set. Without them, the
+  site builds using Markdown posts only.
 - Shared layout, navigation, and styles live in `src/layouts/`,
   `src/components/`, and `src/styles/`.
 
 Edit `src/data/site.json` to change the text below the homepage heading. Other
 profile details, such as the contact email and About page copy, are in the page
 source files.
+
+### Connect a Notion blog
+
+1. Create a Notion integration with read access to content and share your blog
+   data source with it.
+2. In the data source, use a checkbox property named `Published` and a date
+   property named `Publish date`. Give each post a title; optional rich-text
+   properties named `Slug` and `Description` are supported. Only entries with
+   `Published` checked are imported.
+3. Copy the data source ID from Notion's **Manage data sources → Copy data
+   source ID** menu.
+4. In the GitHub repository, open **Settings → Secrets and variables →
+   Actions** and add repository secrets named `NOTION_TOKEN` (the integration
+   secret) and `NOTION_DATA_SOURCE_ID` (the ID copied above).
+5. Push a commit or run the **Deploy to GitHub Pages** workflow manually to
+   rebuild the site. The workflow also runs every six hours so published
+   Notion posts appear under `/blog/<slug>/` without a code push.
+
+The integration token is used only during the build; never put it in source
+files or expose it in browser-side code. Notion-hosted file URLs can expire, so
+use externally hosted image URLs for images that must remain available between
+builds.
 
 ## Deploy to GitHub Pages
 

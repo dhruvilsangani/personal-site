@@ -2,38 +2,75 @@
 import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getNotionPosts, type NotionPost } from "../../lib/notion";
 
-interface Props {
-  post: CollectionEntry<"blog">;
-}
+type BlogPost =
+  | { kind: "markdown"; post: CollectionEntry<"blog"> }
+  | { kind: "notion"; post: NotionPost };
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  const markdownPosts = await getCollection("blog");
+  const notionPosts = await getNotionPosts();
+  const slugs = new Set(markdownPosts.map((post) => post.id));
+
+  for (const post of notionPosts) {
+    if (slugs.has(post.slug)) {
+      throw new Error(
+        `Notion post slug "${post.slug}" conflicts with a Markdown post.`,
+      );
+    }
+    slugs.add(post.slug);
+  }
+
+  return [
+    ...markdownPosts.map((post) => ({
+      params: { slug: post.id },
+      props: { blogPost: { kind: "markdown" as const, post } },
+    })),
+    ...notionPosts.map((post) => ({
+      params: { slug: post.slug },
+      props: { blogPost: { kind: "notion" as const, post } },
+    })),
+  ];
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { blogPost } = Astro.props as { blogPost: BlogPost };
+const title =
+  blogPost.kind === "notion"
+    ? blogPost.post.title
+    : blogPost.post.data.title;
+const description =
+  blogPost.kind === "notion"
+    ? blogPost.post.description
+    : blogPost.post.data.description;
+const pubDate =
+  blogPost.kind === "notion"
+    ? blogPost.post.pubDate
+    : blogPost.post.data.pubDate;
+const MarkdownContent =
+  blogPost.kind === "markdown"
+    ? (await render(blogPost.post)).Content
+    : undefined;
+const notionHtml =
+  blogPost.kind === "notion" ? blogPost.post.html : undefined;
 ---
 
-<BaseLayout title={`${post.data.title} — Dhruvil Sangani`} description={post.data.description}>
+<BaseLayout title={`${title} — Dhruvil Sangani`} description={description}>
   <article class="page-content post">
     <p class="eyebrow">
-      <time datetime={post.data.pubDate.toISOString()}>
-        {post.data.pubDate.toLocaleDateString("en", {
+      <time datetime={pubDate.toISOString()}>
+        {pubDate.toLocaleDateString("en", {
           year: "numeric",
           month: "long",
           day: "numeric",
         })}
       </time>
     </p>
-    <h1>{post.data.title}</h1>
-    <p class="post-description">{post.data.description}</p>
+    <h1>{title}</h1>
+    <p class="post-description">{description}</p>
     <div class="prose">
-      <Content />
+      {blogPost.kind === "markdown" && MarkdownContent && <MarkdownContent />}
+      {notionHtml && <div set:html={notionHtml} />}
     </div>
   </article>
 </BaseLayout>
