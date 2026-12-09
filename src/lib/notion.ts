@@ -56,23 +56,7 @@ function renderRichText(items: RichTextItemResponse[]): string {
     .join("");
 }
 
-function textProperty(
-  page: PageObjectResponse,
-  propertyName: string,
-): string {
-  const property = page.properties[propertyName];
-  if (!property) return "";
-  if (property.type === "title")
-    return property.title.map((item) => item.plain_text).join("");
-  if (property.type === "rich_text")
-    return property.rich_text.map((item) => item.plain_text).join("");
-  return "";
-}
-
 function pageTitle(page: PageObjectResponse): string {
-  const namedTitle = textProperty(page, "Title");
-  if (namedTitle) return namedTitle;
-
   const titleProperty = Object.values(page.properties).find(
     (property) => property.type === "title",
   );
@@ -235,8 +219,6 @@ async function loadNotionPosts(): Promise<NotionPost[]> {
     const response = await notion.dataSources.query({
       data_source_id: dataSourceId,
       page_size: 100,
-      filter: { property: "Published", checkbox: { equals: true } },
-      sorts: [{ property: "Publish date", direction: "descending" }],
       ...(cursor ? { start_cursor: cursor } : {}),
     });
     pages.push(...response.results.filter(isFullPage));
@@ -248,34 +230,15 @@ async function loadNotionPosts(): Promise<NotionPost[]> {
     }
   } while (cursor);
 
+  const titledPages = pages.filter((page) => pageTitle(page).trim().length > 0);
   const posts = await Promise.all(
-    pages.map(async (page): Promise<NotionPost> => {
-      const title = pageTitle(page);
-      const publishedDateProperty = page.properties["Publish date"];
-      const publishedDate =
-        publishedDateProperty?.type === "date"
-          ? publishedDateProperty.date?.start
-          : undefined;
-      if (!title || !publishedDate) {
-        throw new Error(
-          `Notion post ${page.id} needs a title and a Publish date.`,
-        );
-      }
-
-      const date = new Date(publishedDate);
-      if (Number.isNaN(date.valueOf())) {
-        throw new Error(`Notion post "${title}" has an invalid Publish date.`);
-      }
-
-      const customSlug = textProperty(page, "Slug");
-      const description =
-        textProperty(page, "Description") || `A post by Dhruvil Sangani: ${title}`;
-
+    titledPages.map(async (page): Promise<NotionPost> => {
+      const title = pageTitle(page).trim();
       return {
-        slug: slugify(customSlug || title),
+        slug: slugify(title),
         title,
-        description,
-        pubDate: date,
+        description: "A post by Dhruvil Sangani.",
+        pubDate: new Date(page.created_time),
         html: await renderBlocks(notion, await getAllBlocks(notion, page.id)),
       };
     }),
