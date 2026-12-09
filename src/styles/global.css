@@ -179,6 +179,13 @@ h1 span {
 
 .prose {
   margin-top: 36px;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 20px;
+  background: rgba(247, 251, 255, 0.78);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 48px rgba(38, 67, 93, 0.12);
   color: var(--color-prose);
   line-height: 1.8;
 }
