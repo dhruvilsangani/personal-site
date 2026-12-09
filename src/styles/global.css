@@ -13,7 +13,13 @@
   --color-muted: #64758a;
   --color-border: #dce5ef;
   --color-prose: #344457;
-  background: var(--color-background);
+  background-color: var(--color-background);
+  background-image:
+    linear-gradient(rgba(244, 248, 252, 0.68), rgba(244, 248, 252, 0.68)),
+    url("/swiss-countryside.svg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
   color: var(--color-text);
 }
 
