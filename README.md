@@ -20,9 +20,9 @@ Astro prints a local URL. Use `npm run build` to generate the static site in
 - Add Markdown posts in `src/content/blog/`. Each post needs a `title`,
   `description`, and `pubDate` in its frontmatter. The blog index and individual
   post pages are generated from this collection.
-- Notion posts are also imported during the build when the `NOTION_TOKEN` and
-  `NOTION_DATA_SOURCE_ID` environment variables are set. Without them, the
-  site builds using Markdown posts only.
+- Notion posts are also imported during the build when both the `NOTION_TOKEN`
+  and `NOTION_DATA_SOURCE_ID` environment variables are set. Until both are
+  configured, the site builds using Markdown posts only.
 - Shared layout, navigation, and styles live in `src/layouts/`,
   `src/components/`, and `src/styles/`.
 

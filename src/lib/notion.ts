@@ -220,16 +220,11 @@ async function loadNotionPosts(): Promise<NotionPost[]> {
   const token = process.env.NOTION_TOKEN;
   const dataSourceId = process.env.NOTION_DATA_SOURCE_ID;
 
-  if (!token && !dataSourceId) {
+  if (!token || !dataSourceId) {
     console.warn(
-      "Notion blog sync is disabled; set NOTION_TOKEN and NOTION_DATA_SOURCE_ID to import Notion posts.",
+      "Notion blog sync is disabled; set both NOTION_TOKEN and NOTION_DATA_SOURCE_ID to import Notion posts.",
     );
     return [];
-  }
-  if (!token || !dataSourceId) {
-    throw new Error(
-      "Set both NOTION_TOKEN and NOTION_DATA_SOURCE_ID to enable Notion blog sync.",
-    );
   }
 
   const notion = new Client({ auth: token, notionVersion: apiVersion });
