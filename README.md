@@ -35,10 +35,9 @@ source files.
 1. Create a Notion integration with read access to content and share your blog
    data source with it.
 2. Give each post a value in the data source's title property (usually named
-   `Name`). Every row with a non-empty title is published; its slug is generated
-   from that title and its displayed date comes from when the page was created.
-   There is no separate draft or publish checkbox, so don't add draft posts to
-   this data source.
+   `Name`) and add a checkbox property named `Published`. Only rows with
+   `Published` checked are published; its slug is generated from the title and
+   its displayed date comes from when the page was created.
 3. Copy the data source ID from Notion's **Manage data sources → Copy data
    source ID** menu.
 4. In the GitHub repository, open **Settings → Secrets and variables →

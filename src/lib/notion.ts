@@ -219,6 +219,7 @@ async function loadNotionPosts(): Promise<NotionPost[]> {
     const response = await notion.dataSources.query({
       data_source_id: dataSourceId,
       page_size: 100,
+      filter: { property: "Published", checkbox: { equals: true } },
       ...(cursor ? { start_cursor: cursor } : {}),
     });
     pages.push(...response.results.filter(isFullPage));
@@ -230,9 +231,16 @@ async function loadNotionPosts(): Promise<NotionPost[]> {
     }
   } while (cursor);
 
-  const titledPages = pages.filter((page) => pageTitle(page).trim().length > 0);
+  const publishedPages = pages.filter((page) => {
+    const publishedProperty = page.properties["Published"];
+    return (
+      pageTitle(page).trim().length > 0 &&
+      publishedProperty?.type === "checkbox" &&
+      publishedProperty.checkbox
+    );
+  });
   const posts = await Promise.all(
-    titledPages.map(async (page): Promise<NotionPost> => {
+    publishedPages.map(async (page): Promise<NotionPost> => {
       const title = pageTitle(page).trim();
       return {
         slug: slugify(title),
